@@ -58,3 +58,37 @@ void abrirEFecharCancela() {
   cancela.write(ANGULO_FECHADA);
   digitalWrite(PINO_LED_VERM, HIGH);
 }
+void setup() {
+  pinMode(PINO_BUZZER, OUTPUT);
+  pinMode(PINO_BOTAO_SAIDA, INPUT_PULLUP);
+  pinMode(PINO_LED_VERM, OUTPUT);
+  pinMode(PINO_LED_VERD, OUTPUT);
+
+
+  Serial.begin(9600);
+
+
+  for (int i = 0; i < 7; i++) {
+    pinMode(pinosDisplay[i], OUTPUT);
+  }
+
+
+  cancela.attach(PINO_SERVO);
+  cancela.write(ANGULO_FECHADA);
+  delay(200);
+
+
+  carrosDentro = 0;
+  for (int i = 0; i < 7; i++) {
+    digitalWrite(pinosDisplay[i], mapaDigitos[carrosDentro][i]);
+  }
+
+
+  digitalWrite(PINO_LED_VERM, HIGH);
+  digitalWrite(PINO_LED_VERD, LOW);
+
+
+  // Espera a leitura do LDR estabilizar e guarda o estado inicial antes do loop
+  delay(200);
+  carroBloqueandoAnterior = (analogRead(PINO_LDR) < LIMIAR_BLOQUEIO);
+}
