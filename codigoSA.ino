@@ -1,0 +1,61 @@
+// C++ code
+//
+
+#include <Servo.h>
+
+const int PINO_BUZZER      = 2;
+const int PINO_BOTAO_SAIDA = 3; 
+const int PINO_SERVO       = 4;
+const int PINO_LED_VERM    = 5;
+const int PINO_LED_VERD    = 6;
+const int PINO_LDR         = A0;
+
+// Ordem dos pinos do visor: {pino 7 = C, pino 8 = E, pino 9 = D, pino 10 = G, pino 11 = F, pino 12 = B, pino 13 = A}
+const int pinosDisplay[7] = {7, 8, 9, 10, 11, 12, 13};
+
+// Mapa para display CATODO COMUM (1 = acende, 0 = apaga) na ordem {C, E, D, G, F, B, A}
+const byte mapaDigitos[8][7] = {
+  {1, 1, 1, 0, 1, 1, 1}, // 0
+  {1, 0, 0, 0, 0, 1, 0}, // 1
+  {0, 1, 1, 1, 0, 1, 1}, // 2
+  {1, 0, 1, 1, 0, 1, 1}, // 3
+  {1, 0, 0, 1, 1, 1, 0}, // 4
+  {1, 0, 1, 1, 1, 0, 1}, // 5
+  {1, 1, 1, 1, 1, 0, 1}, // 6
+  {1, 0, 0, 0, 0, 1, 1}  // 7
+};
+
+const int LIMITE_VAGAS    = 7;
+const int ANGULO_FECHADA  = 0;
+const int ANGULO_ABERTA   = 90;
+const int LIMIAR_BLOQUEIO = 400;
+
+Servo cancela;
+
+int carrosDentro = 0;
+bool carroBloqueandoAnterior = false;
+bool botaoSaidaAnterior = HIGH;
+
+void abrirEFecharCancela() {
+  cancela.write(ANGULO_ABERTA);
+  digitalWrite(PINO_LED_VERM, LOW);
+  digitalWrite(PINO_LED_VERD, HIGH);
+
+  delay(2500);
+
+  // Apaga o LED verde, desce a cancela e faz o LED vermelho piscar
+  digitalWrite(PINO_LED_VERD, LOW);
+  int passo = (ANGULO_ABERTA >= ANGULO_FECHADA) ? -1 : 1;
+  bool ledVermEstado = HIGH;
+
+  for (int ang = ANGULO_ABERTA; ang != ANGULO_FECHADA; ang += passo) {
+    cancela.write(ang);
+    digitalWrite(PINO_LED_VERM, ledVermEstado);
+    ledVermEstado = !ledVermEstado;
+    delay(25);
+  }
+
+  cancela.write(ANGULO_FECHADA);
+  digitalWrite(PINO_LED_VERM, HIGH);
+}
+
