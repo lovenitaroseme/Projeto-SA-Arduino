@@ -58,4 +58,3 @@ void abrirEFecharCancela() {
   cancela.write(ANGULO_FECHADA);
   digitalWrite(PINO_LED_VERM, HIGH);
 }
-
